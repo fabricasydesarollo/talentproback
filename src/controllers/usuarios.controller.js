@@ -243,16 +243,6 @@ export const obtenerPerfiles = async (req, res, next) => {
   }
 };
 
-export const crearNivelCargo = async (req, res, next) => {
-  try {
-    const { nombre } = req.body;
-    const respuesta = await NivelCargo.create({ nombre });
-    res.status(200).json({ message: "Ok", data: respuesta });
-  } catch (error) {
-    next(error);
-  }
-};
-
 export const obtenerNivelCargos = async (req, res, next) => {
   try {
     const respuesta = await NivelCargo.findAll({
