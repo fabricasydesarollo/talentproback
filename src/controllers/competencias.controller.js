@@ -1,65 +1,40 @@
 import {
   Competencias,
   CompetenciasNivelesCargo,
-  Descriptores,
-  TipoCompetencia,
 } from "../models/competencias.model.js";
 import { Empresas } from "../models/empresas.model.js";
 import { DescriptoresNivelesCargo } from "../models/evaluaciones.model.js";
 import evaluationService from "../services/competencias.services.js";
-
-export const crearDescriptor = async (req, res, next) => {
-  try {
-    const { nombre, descripcion } = req.body;
-    const respuesta = await Descriptores.create({ nombre, descripcion });
-    res.status(200).json({ message: "Ok", data: respuesta });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const obtenerDescriptores = async (req, res, next) => {
-  try {
-    const respuesta = await Descriptores.findAll();
-    res.status(200).json({ message: "Ok", descriptores: respuesta });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const obtenerDescriptor = async (req, res, next) => {
-  try {
-    const { idCompetencia } = req.params;
-    if (!idCompetencia) {
-      return res.status(400).json({ message: "Falta el idCompetencia" });
-    }
-    const respuesta = await Descriptores.findAll({
-      where: { idCompetencia },
-    });
-    res.status(200).json({ message: "Ok", descriptores: respuesta });
-  } catch (error) {
-    next(error);
-  }
-};
+import competencyTypeService from "../services/competenciesType.services.js";
 
 export const crearTipoCompetencia = async (req, res, next) => {
   try {
     const { nombre } = req.body;
-    const respuesta = await TipoCompetencia.create({ nombre });
+    const response = await competencyTypeService.createTypeCompetency({ nombre });
+    res.status(200).json({ message: "Ok", data: response });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const obtenerTiposCompetencia = async (req, res, next) => {
+  try {
+    const respuesta = await competencyTypeService.getAllTypesCompetencies();
     res.status(200).json({ message: "Ok", data: respuesta });
   } catch (error) {
     next(error);
   }
 };
 
-export const obtenerTipoCompetencia = async (req, res, next) => {
+export const assingBusinessCompetency = async (req, res, next) => {
   try {
-    const respuesta = await TipoCompetencia.findAll();
-    res.status(200).json({ message: "Ok", data: respuesta });
+    const payload = req.body
+    const response = await evaluationService.asociateCompetencyWithBusiness(payload)
+    res.status(200).json({ message: "Ok", data: response });
   } catch (error) {
     next(error);
   }
-};
+}
 
 export const assignEvaluationCompetencies = async (req, res, next) => {
   try {
@@ -76,13 +51,8 @@ export const assignEvaluationCompetencies = async (req, res, next) => {
 
 export const crearCompetencia = async (req, res, next) => {
   try {
-    const { nombre, descripcion, idTipoCompetencia, idEmpresa } = req.body;
-    const respuesta = await Competencias.create({
-      nombre,
-      descripcion,
-      idTipoCompetencia,
-      idEmpresa,
-    });
+    const payload = req.body;
+    const respuesta = await evaluationService.createCompetency(payload)
     res.status(200).json({ message: "Ok", data: respuesta });
   } catch (error) {
     next(error);
@@ -100,35 +70,15 @@ export const obtenerCompetencia = async (req, res, next) => {
   }
 };
 
-export const asignarCompetenciasCargo = async (req, res, next) => {
+export const competencyByEvaluation = async (req, res, next) => {
   try {
-    const { idNivelCargo, competencias } = req.body;
-    // const respuesta = await CompetenciaCargo.create({idNivelCargo, idCompetencia})
-    const resultados = await Promise.all(
-      competencias.map(async (idCompetencia) => {
-        if (idNivelCargo && competencias) {
-          try {
-            await CompetenciasNivelesCargo.destroy({ where: { idNivelCargo } });
-            await CompetenciasNivelesCargo.create({
-              idNivelCargo,
-              idCompetencia,
-            });
-          } catch (error) {
-            return {
-              error: `Error al asignar las compatencias al nivel de cargo}`,
-            };
-          }
-        } else {
-          return { error: "Datos requeridos para la operación" };
-        }
-      })
-    );
-    res.status(201).json({ message: "Ok", resultados });
+    const { idEvaluacion } = req.params
+    const competencias = await evaluationService.getCompetencyByEvaluation(idEvaluacion)
+    res.status(200).json({ message: "Ok", data: competencias });
   } catch (error) {
     next(error);
   }
-};
-
+}
 
 
 export const asignarDescriptoresNivelCargo = async (req, res, next) => {

@@ -1,28 +1,21 @@
-
-import Joi from "joi"
-
-
-export const validateRequest = (schema) => {
+export const validateRequest = (schema, property = "body") => {
     return (req, res, next) => {
-        const {error} = schema.validate(req.body)
-        if (error) {
-            res.status(400).json({message: error.details[0].message})
+        const result = schema.safeParse(req[property])
+        if (!result.success) {
+            return res.status(400).json({ error: "Validation failed", message: result.error.flatten() })
         }
+        req[property] = result.data
         next()
     }
 }
 
-
-export const schemaGen = Joi.object({
-    nombre: Joi.string().min(5).required()
-})
-
-export const schemaUser = Joi.object({
-    idUsuario: Joi.number().min(6).required(),
-    nombre: Joi.string().min(5).required(),
-    cargo: Joi.string().min(5).required(),
-    correo: Joi.string().email().required(),
-    contrasena: Joi.string().pattern(/^(?=.*[0-9])(?=.*[!@#$%^&*(),.?":{}|<>]).{8,}$/).required(),
-    idPerfil: Joi.number().required(),
-    idNivelCargo: Joi.number().required()
-})
+export const validateParams = (schema) => {
+    return (req, res, next) => {
+        const result = schema.safeParse(req.params)
+        if (!result.success) {
+            return res.status(400).json({ error: "Validation failed", message: result.error.flatten() })
+        }
+        req.params = result.data
+        next()
+    }
+}

@@ -332,7 +332,7 @@ export const eliminarEvaluacion = async (req, res, next) => {
           fechaAccion: new Date(),
           usuarioAccion: req.user?.idUsuario,
           observacion: "Eliminar evaluación",
-          valorAnterior: Respuestas,
+          valorAnterior: existeRespuesta,
           valorNuevo: []
         });
       } catch (auditError) {

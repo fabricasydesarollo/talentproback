@@ -23,10 +23,7 @@ const db = new Sequelize({
   dialectOptions: {
     ssl: {
       rejectUnauthorized: true,
-      ca: readFileSync(join(__dirname, "../certs/DigiCertGlobalRootG2.crt.pem"), "utf8"),
-      // ca: readFileSync("C:\\Tramita\\certs\\server-ca.pem", "utf8"), // Ruta al archivo de certificado en Windows
-      // cert: readFileSync("C:\\Tramita\\certs\\client-cert.pem", "utf8"), // Ruta al archivo de certificado en Windows
-      // key: readFileSync("C:\\Tramita\\certs\\client-key.pem", "utf8"), // Ruta al archivo de clave en Windows
+      ca: readFileSync(join(__dirname, "../certs/DigiCertGlobalRootG2.crt.pem"), "utf8")
     }
   },
 });

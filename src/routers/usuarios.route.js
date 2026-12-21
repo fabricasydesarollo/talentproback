@@ -1,7 +1,11 @@
 import { Router } from "express";
-import { actualizarContraseña, actualizarUsuario, asignarColaboradoresEvaluar, asignarUsuariosSedes, buscarUsuarios, crearNivelCargo, crearPerfil, crearUsuario, obtenerColaboradores, obtenerListaUsuarios, obtenerNivelCargos, obtenerPerfiles, obtenerUnicoUsuario, obtenerUsuariosSedes, usuariosEvaluar } from "../controllers/usuarios.controller.js";
+import { actualizarContraseña, actualizarUsuario, asignarColaboradoresEvaluar, asignarUsuariosSedes, buscarUsuarios, crearPerfil, crearUsuario, obtenerColaboradores, obtenerListaUsuarios, obtenerNivelCargos, obtenerPerfiles, obtenerUnicoUsuario, obtenerUsuariosSedes, usuariosEvaluar } from "../controllers/usuarios.controller.js";
 import { obtenerAutoevaluaciones } from "../controllers/login.controller.js";
 import { logoutSession, validateToken } from "../utils/token.js";
+import { validateParams, validateRequest } from "../middleware/validateSchema.js";
+import { getByCompetencySchema } from "../schemas/descriptores.schema.js";
+import { createNivelCargo, getNivelCargoByCompetency } from "../controllers/niveles.controller.js";
+import { createDefaultSchema } from "../schemas/default.schema.js";
 
 const router = Router()
 
@@ -28,9 +32,12 @@ router.route("/perfiles")
     .get(obtenerPerfiles)
     .post(crearPerfil)
 
+router.route("/nivelcargos/:idCompetencia")
+        .get(validateParams(getByCompetencySchema), getNivelCargoByCompetency)
+
 router.route("/nivelcargos")
     .get(obtenerNivelCargos)
-    .post(crearNivelCargo)
+    .post(validateRequest(createDefaultSchema), createNivelCargo)
 
 router.route("/empresassedes")
     .get(obtenerUsuariosSedes)
